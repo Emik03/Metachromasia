@@ -177,7 +177,7 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
     /// <returns>Whether the parameter <paramref name="buff"/> is active.</returns>
     public static bool HasBuff(string buff) => Lawnf.TravelAdvanced((AdvBuff)GetBuff(buff));
 
-    /// <summary>Check for <see cref="CreatePlant.MixBombCheck"/>.</summary>
+    /// <summary>Check for <see cref="CreatePlant.CheckBox"/>.</summary>
     /// <param name="instance">The instance.</param>
     /// <param name="column">The column.</param>
     /// <param name="row">The row.</param>
@@ -443,9 +443,9 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
         foreach (var (l, r) in Plant.Fusions)
             switch (l, r)
             {
-                case (<= PlantType.Nothing, <= PlantType.Nothing):
+                case ( <= PlantType.Nothing, <= PlantType.Nothing):
                     throw new InvalidOperationException($"Both ingredients cannot be inverted: {l}, {r}");
-                case (<= PlantType.Nothing, _):
+                case ( <= PlantType.Nothing, _):
                     MixData.AddRecipe(Plant.Type, r, ~l);
                     break;
                 case (_, <= PlantType.Nothing):
