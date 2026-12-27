@@ -2,8 +2,6 @@
 // ReSharper disable once CheckNamespace
 namespace Metachromasia;
 
-extern alias core;
-
 /// <summary>Provides extensions for entities.</summary>
 public static class EntityExtensions
 {
@@ -69,7 +67,7 @@ public static class EntityExtensions
         /// <param name="particle">The <see cref="ParticleType"/> to create.</param>
         /// <returns>The particle <see cref="GameObject"/>.</returns>
         public GameObject Particle(ParticleType particle) =>
-            CreateParticle.SetParticle(particle, bullet.transform.position, bullet.theBulletRow);
+            ParticleManager.Instance.SetParticle(particle, bullet.transform.position, bullet.theBulletRow).gameObject;
 
         /// <summary>Gets the zombies that can explode within the bullet's range.</summary>
         /// <param name="r">The radius.</param>
@@ -120,18 +118,6 @@ public static class EntityExtensions
             bool freeSet = false
         ) =>
             creator.SetCoin(theColumn, theRow, (int)theItemType, (int)theMoveType, pos, freeSet);
-    }
-
-    extension(CreateParticle)
-    {
-        /// <summary>Alternative signature for <see cref="CreateParticle.SetParticle"/>.</summary>
-        public static GameObject SetParticle(
-            ParticleType theParticleType,
-            Vector3 position,
-            int row,
-            bool setLayer = true
-        ) =>
-            CreateParticle.SetParticle((int)theParticleType, position, row, setLayer);
     }
 
     extension<T>(IReadOnlyList<T> l)
@@ -280,21 +266,21 @@ public static class EntityExtensions
             return null;
 
         Found:
-            using var stream = type.Assembly.GetManifestResourceStream(name);
+            using var manifest = type.Assembly.GetManifestResourceStream(name);
 
-            switch (stream)
+            switch (manifest)
             {
                 case null: return null;
                 case var _ when typeof(T) == typeof(string):
                 {
-                    using StreamReader sr = new(stream);
-                    return (T)(object)sr.ReadToEnd();
+                    using StreamReader stream = new(manifest);
+                    return (T)(object)stream.ReadToEnd();
                 }
                 case var _ when typeof(T) == typeof(byte[]):
                 {
-                    using MemoryStream memory = new();
-                    stream.CopyTo(memory);
-                    return (T)(object)memory.ToArray();
+                    using MemoryStream stream = new();
+                    manifest.CopyTo(stream);
+                    return (T)(object)stream.ToArray();
                 }
                 default: throw new NotSupportedException();
             }
@@ -306,21 +292,19 @@ public static class EntityExtensions
         /// <summary>Logs the value if diagnostics are enabled.</summary>
         /// <param name="line">The line number of the caller, making it easier to trace back in source.</param>
         /// <returns></returns>
-        [return: NotNullIfNotNull(nameof(t))]
-        internal T? Debug([CallerLineNumber] int line = 0)
+        // [return: NotNullIfNotNull(nameof(t))]
+        internal T Debug([CallerLineNumber] int line = 0)
         {
             if (!s_debug)
-                return t; // ReSharper disable once ExplicitCallerInfoArgument
+                return t!; // ReSharper disable once ExplicitCallerInfoArgument
 
-            _ = (t as MethodInfo)?.DeclaringType.Debug(line) is var _;
+            _ = (t as MethodInfo)?.DeclaringType?.Debug(line) is var _;
 
             new MelonLogger.Instance($"{line}@{t?.GetType().Name ?? typeof(T).Name}").Msg(
-                $"{(t is MethodInfo { IsStatic: true } ? "Static " : "")
-                }{t?.ToString() ?? "null :("
-                }{(t is not string and ICollection { Count: var b } ? $", Length: {b}" : "")}"
+                $"{(t is MethodInfo { IsStatic: true } ? "Static " : "")}{t?.ToString() ?? "null :("}{(t is not string and ICollection { Count: var b } ? $", Length: {b}" : "")}"
             );
 
-            return t;
+            return t!;
         }
     }
 

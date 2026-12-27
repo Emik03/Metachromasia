@@ -160,16 +160,15 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
     /// <param name="go">The <see cref="GameObject"/> to register as a particle.</param>
     public static void RegisterParticle(GameObject go)
     {
-        for (var i = 0; i < GameAPP.particlePrefab.Count; i++)
-            if (!GameAPP.particlePrefab[i])
-            {
-                Particle = (ParticleType)i;
-                GameAPP.particlePrefab[i] = go;
-                return;
-            }
+        Particle = 0;
 
-        Particle = (ParticleType)GameAPP.particlePrefab.Length;
-        GameAPP.particlePrefab = ResizeAndAdd(GameAPP.particlePrefab, go);
+        foreach (var (type, _) in ParticleManager.Instance.pools)
+            Particle = Particle <= type ? type + 1 : Particle;
+
+        Debug.Assert(Particle > 0);
+
+        ParticleManager.Instance.prefabPools[go] = ParticleManager.Instance.pools[Particle] =
+            new(ParticleManager.Instance, Particle, go);
     }
 
     /// <summary>Determines whether the buff is active.</summary>
@@ -443,9 +442,9 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
         foreach (var (l, r) in Plant.Fusions)
             switch (l, r)
             {
-                case ( <= PlantType.Nothing, <= PlantType.Nothing):
+                case (<= PlantType.Nothing, <= PlantType.Nothing):
                     throw new InvalidOperationException($"Both ingredients cannot be inverted: {l}, {r}");
-                case ( <= PlantType.Nothing, _):
+                case (<= PlantType.Nothing, _):
                     MixData.AddRecipe(Plant.Type, r, ~l);
                     break;
                 case (_, <= PlantType.Nothing):

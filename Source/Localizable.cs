@@ -106,7 +106,7 @@ public abstract partial class Localizable<TPlugin>(params IReadOnlyCollection<Fu
             var (target, impl, type) = p();
             var isPrefix = type is HarmonyPatchType.All or HarmonyPatchType.Prefix;
             var isPostfix = type is HarmonyPatchType.All or HarmonyPatchType.Postfix;
-            harmony.Patch(target.Debug(), isPrefix ? new(impl.Debug()) : null, isPostfix ? new(impl.Debug()) : null);
+            harmony.Patch(target!.Debug(), isPrefix ? new(impl!.Debug()) : null, isPostfix ? new(impl!.Debug()) : null);
         }
     }
 
