@@ -75,6 +75,6 @@ public enum Tag
     /// <summary>Whether the plant derives from an ice-shroom.</summary>
     Ice = 1 << 24,
 
-    /// <summary>Whether the plant derives from a jalapeno.</summary>
+    /// <summary>Whether the plant derives from a jalapeño.</summary>
     Fire = 1 << 25,
 }

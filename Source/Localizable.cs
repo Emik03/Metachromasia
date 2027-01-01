@@ -2,8 +2,6 @@
 // ReSharper disable once CheckNamespace
 namespace Metachromasia;
 
-using Chars = ReadOnlySpan<char>;
-
 /// <summary>A mod capable of localization.</summary>
 /// <param name="patches">The list of patches.</param>
 /// <typeparam name="TPlugin">The type inheriting this class.</typeparam>
@@ -50,7 +48,7 @@ public abstract partial class Localizable<TPlugin>(params IReadOnlyCollection<Fu
     /// <param name="raw">The key.</param>
     /// <param name="fallback">The string to use as fallback.</param>
     /// <returns>The localized string.</returns>
-    public static Chars Localize(string raw, string? fallback = null) =>
+    public static ReadOnlySpan<char> Localize(string raw, string? fallback = null) =>
         MelonPreferences.GetEntryValue<string?>("PvZ_Fusion_Translator", "Language") is { } language &&
         Find(raw, language, out var first) ? first :
         Find(raw, null, out var second) ? second : fallback ?? $"{{{raw}}}";
@@ -115,7 +113,7 @@ public abstract partial class Localizable<TPlugin>(params IReadOnlyCollection<Fu
     /// <param name="preference">The preferred language to prioritize.</param>
     /// <param name="text">Set to the localized string.</param>
     /// <returns>Whether a localized string was found.</returns>
-    static bool Find(string? raw, string? preference, out Chars text)
+    static bool Find(string? raw, string? preference, out ReadOnlySpan<char> text)
     {
         const char Start = '{', End = '}', Separator = '.';
 
@@ -137,7 +135,7 @@ public abstract partial class Localizable<TPlugin>(params IReadOnlyCollection<Fu
     /// <param name="separator">The separator to find.</param>
     /// <param name="after">The substring containing the value after the first separator.</param>
     /// <returns>The substring containing the value before the first separator.</returns>
-    static Chars SplitBy(scoped in Chars text, char separator, out Chars after)
+    static ReadOnlySpan<char> SplitBy(scoped in ReadOnlySpan<char> text, char separator, out ReadOnlySpan<char> after)
     {
         if (text.IndexOf(separator) is var i && (i is -1 || i + 1 == text.Length))
         {

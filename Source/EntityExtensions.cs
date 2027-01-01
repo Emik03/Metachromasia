@@ -181,7 +181,7 @@ public static class EntityExtensions
 
         /// <summary>Shoots a bullet.</summary>
         /// <param name="bulletType">The bullet type.</param>
-        /// <param name="damage">The damage of the bullet.</param>
+        /// <param name="damage">The damage from the bullet.</param>
         /// <param name="move">The type of movement of the bullet.</param>
         /// <param name="speed">The speed of the bullet.</param>
         /// <param name="forEach">Invoked at the end of initializing each individual bullet.</param>

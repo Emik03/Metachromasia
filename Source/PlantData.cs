@@ -45,7 +45,7 @@ public sealed record PlantData(int Id, bool AddSeedSlot = false, Tag Tag = defau
     /// <summary>Gets or sets whether to stop this plant from being used in Adventure mode.</summary>
     public bool NoAdventure { get; init; }
 
-    /// <summary>Gets or sets the damage of the plant.</summary>
+    /// <summary>Gets or sets the damage from the plant.</summary>
     /// <remarks><para>In older versions: <c>attackDamage</c></para></remarks>
     public required int Damage { get; init; }
 

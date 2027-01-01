@@ -10,9 +10,9 @@
       },
       "Collections.Analyzer": {
         "type": "Direct",
-        "requested": "[0.3.2, )",
-        "resolved": "0.3.2",
-        "contentHash": "pAMX3fRm5FBuZPDgNRnDxCd4wQ9hzQvOrL/3jRGHXNs+XkSu+o9AQ3hMEm1mVJtH0iEdy+/1MZh38pwXhgklgA=="
+        "requested": "[1.0.0, )",
+        "resolved": "1.0.0",
+        "contentHash": "2Ctwt49HqPXKUWTINQ8YlrwmYSC8ecSlGo0VOSUelkTqVIUUSVIrbbu7R4uS0Sw45Cx/itnqydkcH48ihpPRbA=="
       },
       "CommunityToolkit.HighPerformance": {
         "type": "Direct",
