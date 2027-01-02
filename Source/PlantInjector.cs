@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 namespace Metachromasia;
 
+extern alias core;
+
 /// <summary>A class responsible for registering one modded plant.</summary>
 /// <remarks><para>Multiple plants have to be registered using separate classes.</para></remarks>
 /// <typeparam name="TPlugin">
@@ -147,7 +149,7 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
     /// <param name="go">The <see cref="GameObject"/> to register as an item.</param>
     public static void RegisterItem(GameObject go)
     {
-        for (var i = 0; i < GameAPP.itemPrefab.Count; i++)
+        for (var i = GameAPP.itemPrefab.Count - 1; i >= 0; i--)
             if (!GameAPP.itemPrefab[i])
             {
                 AddSortingGroup(GameAPP.itemPrefab[Item = i] = go);
@@ -163,14 +165,20 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
     public static void RegisterParticle(GameObject go)
     {
 #if LEGACY
-        for (var i = 0; i < GameAPP.particlePrefab.Count; i++)
+        // static void RegisterParticlePools(int i) =>
+        //     ParticleManager.Instance.pools[Particle = (ParticleType)i] = new(
+        //         (Il2CppSystem.Func<Particle>)(() => ParticleManager.Instance.CreateParticle(Particle))
+        //     );
+
+        for (var i = GameAPP.particlePrefab.Count - 1; i >= 0; i--)
             if (!GameAPP.particlePrefab[i])
             {
-                Particle = (ParticleType)i;
                 GameAPP.particlePrefab[i] = go;
+                Particle = (ParticleType)i; // RegisterParticlePools(i);
                 return;
             }
 
+        Particle = (ParticleType)GameAPP.particlePrefab.Count; // RegisterParticlePools(GameAPP.particlePrefab.Count);
         GameAPP.particlePrefab = ResizeAndAdd(GameAPP.particlePrefab, go);
 #else
         Particle = 0;
@@ -488,16 +496,29 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
             switch (c ? c.name : null)
             {
                 case "Name":
-                    (c.GetComponent<TextMeshPro>().text, c.GetChild(0).GetComponent<TextMeshPro>().text) = Name();
+                    var n1 = c.GetComponent<TextMeshPro>();
+                    var n2 = c.GetChild(0).GetComponent<TextMeshPro>();
+                    (n1.text, n2.text) = Name();
+                    (n1.font, n2.font) = (PlantData.LanguageFont ?? n1.font, PlantData.LanguageFont ?? n2.font);
                     break;
                 case "Info":
                     var mesh = c.GetComponent<TextMeshPro>();
-                    mesh.overflowMode = TextOverflowModes.Page;
                     mesh.text = Description();
-                    mesh.fontSize = 40;
+                    mesh.overflowMode = TextOverflowModes.Page;
+
+                    if (PlantData.LanguageFont is { } font)
+                    {
+                        mesh.font = font;
+                        mesh.fontSize = 36;
+                        mesh.rectTransform.sizeDelta -= new Vector2(0, 10);
+                        mesh.rectTransform.offsetMin += new Vector2(0, 0.25f);
+                    }
+
                     break;
                 case "Cost":
-                    c.GetComponent<TextMeshPro>().text = Localize("Cost", "").ToString();
+                    var cost = c.GetComponent<TextMeshPro>();
+                    cost.text = Localize("Cost", "").ToString();
+                    cost.font = PlantData.LanguageFont ?? cost.font;
                     break;
             }
     }
@@ -533,9 +554,10 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
         if (PlantDataLoader.plantData[(int)Plant.Type] is not null)
             return;
 
-        var data = (PlantDataLoader.PlantData_)Plant;
+        PlantDataLoader.plantDatas[Plant.Type] = PlantDataLoader.plantData[(int)Plant.Type] =
+            (PlantDataLoader.PlantData_)Plant;
+
         GameAPP.resourcesManager.allPlants.Add(Plant.Type);
-        PlantDataLoader.plantData[(int)Plant.Type] = data;
 #else
         if (PlantDataManager.PlantData_Default.ContainsKey(Plant.Type))
             return;
@@ -726,7 +748,9 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
                     var g = child.Find("Icon").GetOrAddComponent<Image>();
                     g.preserveAspect = true;
                     g.sprite = GameAPP.resourcesManager.plantPreviews[Plant.Type].GetComponent<SpriteRenderer>().sprite;
-                    child.Find("Cost").GetComponent<TextMeshProUGUI>().text = Plant.Price.ToString();
+                    var c = child.Find("Cost").GetComponent<TextMeshProUGUI>();
+                    c.text = Plant.Price.ToString();
+                    c.font = PlantData.LanguageFont;
                     break;
             }
 

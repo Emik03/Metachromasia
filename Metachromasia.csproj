@@ -1,7 +1,9 @@
 ﻿<!-- SPDX-License-Identifier: MPL-2.0 -->
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
+        <LangVersion>14</LangVersion>
         <FileVersion>4.0.5.0</FileVersion>
+        <CopyrightSince>2026</CopyrightSince>
         <TargetFramework>net6.0</TargetFramework>
         <IsPlantsVsZombiesFusion>true</IsPlantsVsZombiesFusion>
         <GenerateDocumentationFile>false</GenerateDocumentationFile>

@@ -16,6 +16,9 @@ public sealed record PlantData(int Id, bool AddSeedSlot = false, Tag Tag = defau
     /// <summary>Contains all the assets.</summary>
     static readonly Dictionary<Assembly, IReadOnlyList<Object>> s_assets = [];
 
+    /// <summary>The language fonts.</summary>
+    static readonly Lazy<IReadOnlyDictionary<string, TMP_FontAsset>?> s_languageFonts = new(LanguageFonts);
+
     /// <summary>Contains the registered callbacks.</summary>
     readonly Dictionary<string, Action<GameObject>> _callbacks = new(StringComparer.Ordinal);
 
@@ -34,6 +37,14 @@ public sealed record PlantData(int Id, bool AddSeedSlot = false, Tag Tag = defau
         get => _callbacks[name];
         init => _callbacks[name] = value;
     }
+
+    /// <summary>Gets the current language.</summary>
+    public static string? Language => MelonPreferences.GetEntryValue<string?>("PvZ_Fusion_Translator", nameof(Language));
+
+    /// <summary>Gets the font.</summary>
+    /// <returns>The font.</returns>
+    // ReSharper disable once ReturnTypeCanBeEnumerable.Global
+    public static TMP_FontAsset? LanguageFont => s_languageFonts.Value?.GetValueOrDefault(Language ?? "");
 
     /// <inheritdoc />
     int IReadOnlyCollection<KeyValuePair<string, Action<GameObject>>>.Count => _callbacks.Count;
@@ -149,4 +160,13 @@ public sealed record PlantData(int Id, bool AddSeedSlot = false, Tag Tag = defau
             : throw new InvalidOperationException(
                 $"This assembly does not contain the following required file as an embedded resource: {name}"
             );
+
+    /// <summary>Gets the language fonts.</summary>
+    /// <returns>The language fonts.</returns>
+    static IReadOnlyDictionary<string, TMP_FontAsset>? LanguageFonts() =>
+        MelonAssembly.LoadedAssemblies.Select(x => x.Assembly)
+           .FirstOrDefault(x => x.GetName().Name is "PvZ_Fusion_Translator")
+          ?.GetType("PvZ_Fusion_Translator.AssetStore.FontStore", false)
+          ?.GetField("fontAssetDict", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
+          ?.GetValue(null) as IReadOnlyDictionary<string, TMP_FontAsset>;
 }

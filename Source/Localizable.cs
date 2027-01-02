@@ -90,9 +90,8 @@ public abstract partial class Localizable<TPlugin>(params IReadOnlyCollection<Fu
     /// <param name="fallback">The string to use as fallback.</param>
     /// <returns>The localized string.</returns>
     public static ReadOnlySpan<char> Localize(string raw, string? fallback = null) =>
-        MelonPreferences.GetEntryValue<string?>("PvZ_Fusion_Translator", "Language") is { } language &&
-        Find(raw, language, out var first) ? first :
-        Find(raw, null, out var second) ? second : fallback ?? $"{{{raw}}}";
+        PlantData.Language is { } language && Find(raw, language, out var first) ? first :
+        Find(raw, null, out var second) ? second : fallback ?? $"{{{{{raw}}}}}";
 
     /// <inheritdoc />
     public override void OnEarlyInitializeMelon()

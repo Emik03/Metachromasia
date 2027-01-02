@@ -69,8 +69,11 @@ public static class EntityExtensions
         /// <param name="particle">The <see cref="ParticleType"/> to create.</param>
         /// <returns>The particle <see cref="GameObject"/>.</returns>
         public GameObject Particle(ParticleType particle) =>
+#if LEGACY
+            SetParticle(particle, bullet.transform.position, bullet.theBulletRow).gameObject;
+#else
             ParticleManager.Instance.SetParticle(particle, bullet.transform.position, bullet.theBulletRow).gameObject;
-
+#endif
         /// <summary>Gets the zombies that can explode within the bullet's range.</summary>
         /// <param name="r">The radius.</param>
         /// <returns>The enumeration containing zombies that can explode that are hit by this bullet.</returns>
