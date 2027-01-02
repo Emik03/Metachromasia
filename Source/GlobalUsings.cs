@@ -33,7 +33,11 @@ global using IEnumerator = System.Collections.IEnumerator;
 global using ILGenerator = System.Reflection.Emit.ILGenerator;
 global using IList = System.Collections.IList;
 global using Image = UnityEngine.UI.Image;
+#if LEGACY
+global using InGameText = Il2Cpp.InGameText;
+#else
 global using InGameText = Il2CppCore.InGameText;
+#endif
 global using InvalidOperationException = System.InvalidOperationException;
 global using LambdaExpression = System.Linq.Expressions.LambdaExpression;
 global using LayerMask = core::UnityEngine.LayerMask;

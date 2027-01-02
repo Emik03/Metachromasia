@@ -1,3 +1,7 @@
 ﻿<Solution>
+  <Configurations>
+    <BuildType Name="Legacy" />
+    <BuildType Name="Release" />
+  </Configurations>
   <Project Path="Metachromasia.csproj" />
 </Solution>

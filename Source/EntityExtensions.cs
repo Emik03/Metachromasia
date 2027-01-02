@@ -24,6 +24,7 @@ public static class EntityExtensions
     /// <summary>The hash for <c>AttackSpeed</c>.</summary>
     static readonly int s_attackSpeed = Animator.StringToHash("AttackSpeed");
 
+    /// <inheritdoc cref="object"/>
     extension(BigGatling gatling)
     {
         /// <summary>Gets the bullet speed.</summary>
@@ -41,6 +42,7 @@ public static class EntityExtensions
         }
     }
 
+    /// <inheritdoc cref="object"/>
     extension(Bullet bullet)
     {
         /// <summary>Creates a bullet that launches.</summary>
@@ -85,13 +87,15 @@ public static class EntityExtensions
                    .Where(x => x && x is { isMindControlled: false })
                 : [];
     }
-
-    // extension(BulletMoveWay b)
-    // {
-    //     /// <summary>Gets the row offset.</summary>
-    //     public int Row => b switch { BulletMoveWay.Three_up => -1, BulletMoveWay.Three_down => 1, _ => 0 };
-    // }
-
+#if LEGACY
+    /// <inheritdoc cref="object"/>
+    extension(BulletMoveWay b)
+    {
+        /// <summary>Gets the row offset.</summary>
+        public int Row => b switch { BulletMoveWay.Three_up => -1, BulletMoveWay.Three_down => 1, _ => 0 };
+    }
+#endif
+    /// <inheritdoc cref="object"/>
     extension(Component c)
     {
         /// <summary>Gets the plant hits.</summary>
@@ -106,6 +110,7 @@ public static class EntityExtensions
                 : [];
     }
 
+    /// <inheritdoc cref="object"/>
     extension(CreateItem creator)
     {
         /// <summary>Alternative signature for <see cref="CreateItem.SetCoin"/>.</summary>
@@ -119,7 +124,50 @@ public static class EntityExtensions
         ) =>
             creator.SetCoin(theColumn, theRow, (int)theItemType, (int)theMoveType, pos, freeSet);
     }
+#if LEGACY
+    /// <inheritdoc cref="object"/>
+    extension(Board that)
+    {
+        /// <summary>Returns itself.</summary>
+        [Obsolete("Replace with self.", true)] // ReSharper disable once InconsistentNaming
+        public Board boardAction => that;
 
+        /// <summary>Returns itself.</summary>
+        [Obsolete("Replace with self.", true)] // ReSharper disable once InconsistentNaming
+        public Board boardEntity => that;
+
+        /// <summary>Returns itself.</summary>
+        [Obsolete("Replace with plantArray.", true)] // ReSharper disable once InconsistentNaming
+        public Il2CppSystem.Collections.Generic.List<Plant> plants => that.plantArray;
+    }
+
+    /// <inheritdoc cref="object"/>
+    extension(CreateParticle) // ReSharper restore InconsistentNaming
+    {
+        /// <summary>Alternative signature for <see cref="CreateParticle.SetParticle"/>.</summary>
+        public static GameObject
+            SetParticle(ParticleType theParticleType, Vector3 position, int row, bool setLayer = true) =>
+            CreateParticle.SetParticle((int)theParticleType, position, row, setLayer);
+    }
+
+    /// <inheritdoc cref="object"/>
+    extension(MixData)
+    {
+        /// <summary>Alias for <see cref="MixData.AddDataUnordered"/>.</summary>
+        /// <param name="a">The first plant.</param>
+        /// <param name="b">The other plant.</param>
+        /// <param name="c">The resulting plant.</param>
+        public static void AddRecipe(PlantType a, PlantType b, PlantType c) => MixData.AddDataUnordered(a, b, c);
+    }
+
+    /// <inheritdoc cref="object"/>
+    extension(PlantStatus)
+    {
+        /// <summary>Alias for <see cref="PlantStatus.Defalut"/>.</summary>
+        public static PlantStatus Default => PlantStatus.Defalut;
+    }
+#endif
+    /// <inheritdoc cref="object"/>
     extension<T>(IReadOnlyList<T> l)
     {
         /// <summary>Gets a random element of the list.</summary>
@@ -127,18 +175,21 @@ public static class EntityExtensions
         public T Random => l[Random.Range(0, l.Count)];
     }
 
+    /// <inheritdoc cref="object"/>
     extension(Lawnf)
     {
-        /// <summary>Alternative signature for <see cref="Lawnf.TravelAdvanced"/>.</summary>
+        /// <summary>Alternative signature for <see cref="Lawnf.TravelAdvanced(int)"/>.</summary>
         public static bool TravelAdvanced(int buff) => Lawnf.TravelAdvanced((AdvBuff)buff);
-
+#if !LEGACY
         /// <summary>Alternative signature for <see cref="Lawnf.TravelUltimate"/>.</summary>
         public static bool TravelUltimate(int buff) => Lawnf.TravelUltimate((UltiBuff)buff);
 
         /// <summary>Alternative signature for <see cref="Lawnf.TravelUltimateLevel"/>.</summary>
         public static int TravelUltimateLevel(int buff) => Lawnf.TravelUltimateLevel((UltiBuff)buff);
+#endif
     }
 
+    /// <inheritdoc cref="object"/>
     extension<T>(Il2CppSystem.Collections.Generic.List<T> l)
     {
         /// <summary>Gets a random element of the list.</summary>
@@ -146,6 +197,7 @@ public static class EntityExtensions
         public T Random => l[Random.Range(0, l.Count)];
     }
 
+    /// <inheritdoc cref="object"/>
     extension(Il2CppSystem.Object obj)
     {
         /// <summary>Attempts to unbox the object into the specified value type.</summary>
@@ -162,6 +214,7 @@ public static class EntityExtensions
                 : default;
     }
 
+    /// <inheritdoc cref="object"/>
     extension(Plant plant)
     {
         /// <summary>Creates a bullet that launches.</summary>
@@ -174,11 +227,11 @@ public static class EntityExtensions
             b.cannonPos = plant.cannonTarget;
             b.rb.velocity = new(1.5f, 0);
         }
-
+#if !LEGACY
         /// <summary>Damages the plant.</summary>
         /// <param name="damage">The amount of damage to apply.</param>
         public void TakeDamage(int damage) => plant.TakeDamage(damage, null);
-
+#endif
         /// <summary>Shoots a bullet.</summary>
         /// <param name="bulletType">The bullet type.</param>
         /// <param name="damage">The damage from the bullet.</param>
@@ -238,6 +291,7 @@ public static class EntityExtensions
             plant.GetHits().Where(x => !x.beforeDying && x.theZombieRow - plant.thePlantRow is -1 or 0 or 1);
     }
 
+    /// <inheritdoc cref="object"/>
     extension(Type type)
     {
         /// <summary>Gets the manifest resource.</summary>
@@ -287,6 +341,7 @@ public static class EntityExtensions
         }
     }
 
+    /// <inheritdoc cref="object"/>
     extension<T>(T? t)
     {
         /// <summary>Logs the value if diagnostics are enabled.</summary>
@@ -308,15 +363,17 @@ public static class EntityExtensions
         }
     }
 
+    /// <inheritdoc cref="object"/>
     extension(Zombie zombie)
     {
+#if !LEGACY
         /// <summary>Damages the zombie.</summary>
         /// <param name="damageType">The type of damage.</param>
         /// <param name="damage">The amount of damage to apply.</param>
         /// <param name="fix">Optional parameter.</param>
         public void TakeDamage(DamageType damageType, int damage, bool fix = false) =>
             zombie.TakeDamage(damage, null, damageType, PlantType.Nothing, fix);
-
+#endif
         /// <summary>Pushes back the zombie.</summary>
         /// <returns>The value <see langword="false"/>.</returns>
         public bool PushBack()

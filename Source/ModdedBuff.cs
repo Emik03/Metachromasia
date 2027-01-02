@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+#if !LEGACY
 namespace Metachromasia;
 
 /// <summary>Represents a buff that already has inline information of the index and description.</summary>
@@ -29,3 +30,4 @@ sealed class ModdedBuff : BaseBuff<AdvBuff>
     /// <inheritdoc />
     public override string? Description { get; }
 }
+#endif

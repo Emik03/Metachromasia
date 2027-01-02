@@ -27,6 +27,7 @@ public static class Il2CppListExtensions
         /// Wraps <see cref="Il2CppSystem.Collections.Generic.IReadOnlyList{T}"/> as <see cref="IReadOnlyList{T}"/>.
         /// </summary>
         /// <returns><see cref="Il2CppSystem.Collections.Generic.IReadOnlyList{T}"/> as <see cref="IReadOnlyList{T}"/>.</returns>
+        // ReSharper disable once ReturnTypeCanBeEnumerable.Global
         public IReadOnlyList<T> AsIReadOnly() => (ReadOnlyList<T>)new(list);
 
         ///<inheritdoc cref="IEnumerable{T}.GetEnumerator"/>

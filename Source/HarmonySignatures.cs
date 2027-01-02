@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MPL-2.0
 namespace Metachromasia;
-
+#pragma warning disable CA1707
 /// <summary>Contains a bunch of delegates containing signatures used for patches.</summary>
 /// <remarks><para>
 /// This type doesn't cover up to the same amount of parameters as <see cref="Action"/>
 /// or <see cref="Func{TResult}"/>, but will cover the majority of signature use cases.
 /// </para></remarks>
-public static class Signatures // ReSharper disable InconsistentNaming
+public static class HarmonySignatures // ReSharper disable InconsistentNaming
 {
     /// <summary>Patch for <see cref="Action"/>.</summary>
     /// <typeparam name="T">The type of instance, or <see cref="ValueTuple"/> for static methods.</typeparam>
@@ -103,7 +103,7 @@ public static class Signatures // ReSharper disable InconsistentNaming
     /// <typeparam name="T0">The type of the first parameter.</typeparam>
     /// <typeparam name="T1">The type of the second parameter.</typeparam>
     public delegate bool PredWithRetPatch<in T, TR, T0, T1>(T __instance, ref TR __result, ref T0 __0, ref T1 __1);
-
+#if !LEGACY
     /// <summary>Delegate for <see cref="Plant.TakeDamage"/>.</summary>
     public delegate void ActTakeDamage<in T>(
         T __instance,
@@ -123,4 +123,5 @@ public static class Signatures // ReSharper disable InconsistentNaming
         ref PlantType __3,
         ref bool __4
     );
+#endif
 }

@@ -10,7 +10,7 @@ public static class TagExtensions
     public struct Enumerator(Tag tag) : IEnumerator<Delegate?>
     {
         /// <summary>The current bit.</summary>
-        Tag _current = Tag.Reserved;
+        Tag _current = Tag.Start;
 
         /// <inheritdoc />
         readonly object? IEnumerator.Current => Current;
@@ -36,7 +36,7 @@ public static class TagExtensions
                 Tag.TangleKelp => TypeMgr.IsTangkelp,
                 Tag.Magnet => TypeMgr.IsMagnetPlants,
                 Tag.Pot => TypeMgr.IsPot,
-                Tag.Double => TypeMgr.DoubleBoxPlants,
+                Tag.Duo => TypeMgr.DoubleBoxPlants,
                 Tag.SpikeRock => TypeMgr.IsSpickRock,
                 Tag.Ice => TypeMgr.IsIcePlant,
                 Tag.Fire => TypeMgr.IsFirePlant,
@@ -47,7 +47,7 @@ public static class TagExtensions
         readonly void IDisposable.Dispose() { }
 
         /// <inheritdoc />
-        public void Reset() => _current = Tag.Reserved;
+        public void Reset() => _current = Tag.Start;
 
         /// <inheritdoc />
         public bool MoveNext()
@@ -60,6 +60,7 @@ public static class TagExtensions
         }
     }
 
+    /// <inheritdoc cref="object"/>
     extension(Tag tag)
     {
         /// <summary>Converts the <see cref="Tag"/> into a <see cref="Plant.PlantTag"/>.</summary>
@@ -84,7 +85,7 @@ public static class TagExtensions
                 tanglekelpPlant = tag.Has(Tag.TangleKelp),
                 magnetPlant = tag.Has(Tag.Magnet),
                 potPlant = tag.Has(Tag.Pot),
-                doubleBoxPlant = tag.Has(Tag.Double),
+                doubleBoxPlant = tag.Has(Tag.Duo),
                 spickRockPlant = tag.Has(Tag.SpikeRock),
                 icePlant = tag.Has(Tag.Ice),
                 firePlant = tag.Has(Tag.Fire),

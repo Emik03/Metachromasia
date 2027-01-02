@@ -95,7 +95,9 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
     /// <summary>Contains the index in <see cref="GameAPP.itemPrefab"/> of the registered item, if any.</summary>
     public static int Item { get; private set; }
 
-    /// <summary>Contains the starting buff index used for <see cref="Il2Cpp.Lawnf.TravelAdvanced"/>, if any.</summary>
+    /// <summary>
+    /// Contains the starting buff index used for <see cref="Il2Cpp.Lawnf.TravelAdvanced(AdvBuff)"/>, if any.
+    /// </summary>
     public static int Travel { get; [UsedImplicitly] private set; }
 
     /// <summary>Contains the implicitly registered <see cref="BulletType"/>.</summary>
@@ -160,6 +162,17 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
     /// <param name="go">The <see cref="GameObject"/> to register as a particle.</param>
     public static void RegisterParticle(GameObject go)
     {
+#if LEGACY
+        for (var i = 0; i < GameAPP.particlePrefab.Count; i++)
+            if (!GameAPP.particlePrefab[i])
+            {
+                Particle = (ParticleType)i;
+                GameAPP.particlePrefab[i] = go;
+                return;
+            }
+
+        GameAPP.particlePrefab = ResizeAndAdd(GameAPP.particlePrefab, go);
+#else
         Particle = 0;
 
         foreach (var (type, _) in ParticleManager.Instance.pools)
@@ -169,6 +182,7 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
 
         ParticleManager.Instance.prefabPools[go] = ParticleManager.Instance.pools[Particle] =
             new(ParticleManager.Instance, Particle, go);
+#endif
     }
 
     /// <summary>Determines whether the buff is active.</summary>
@@ -184,7 +198,11 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
     /// <returns>Whether there is the parameter <paramref name="target"/> at the location.</returns>
     public static bool HasMixBomb(CreatePlant instance, int column, int row, PlantType target)
     {
+#if LEGACY
+        foreach (var v in ToSpan2D<Board.BoxInfo>(instance.board.boxInfos)[column, row].plants)
+#else
         foreach (var v in instance.board.gridSystem.GetGrid(column, row).plants)
+#endif
             if (v && v.thePlantType == target)
                 return true;
 
@@ -268,15 +286,25 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
 
         return Travel;
     }
-
+#if LEGACY
+    /// <summary>Gets the <see cref="Action{T}"/> for assigning <see cref="Bullet.penetrationTimes"/>.</summary>
+    /// <param name="times">The value to assign.</param>
+    /// <returns>
+    /// The <see cref="Action{T}"/> that assigns <see cref="Bullet.penetrationTimes"/>
+    /// to the parameter <paramref name="times"/>.
+    /// </returns>
+    public static Action<Bullet> Pierce(int times) =>
+        b => b.penetrationTimes = times;
+#else
     /// <summary>Gets the <see cref="Action{T}"/> for assigning <see cref="Bullet.maxHitCount"/>.</summary>
     /// <param name="times">The value to assign.</param>
     /// <returns>
     /// The <see cref="Action{T}"/> that assigns <see cref="Bullet.maxHitCount"/>
     /// to the parameter <paramref name="times"/>.
     /// </returns>
-    public static Action<Bullet> Pierce(int times) => b => b.maxHitCount = times;
-
+    public static Action<Bullet> Pierce(int times) =>
+        b => b.maxHitCount = times;
+#endif
     /// <summary>Gets the <see cref="Action{T}"/> for rotating a bullet in a cycle.</summary>
     /// <param name="cycle">The cycle of angles to rotate the bullet by.</param>
     /// <returns>
@@ -351,8 +379,17 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
     /// <param name="a">The first plant.</param>
     /// <param name="b">The second plant.</param>
     /// <returns>The resulting fusion, if it exists.</returns>
-    public static PlantType? Fuse(PlantType a, PlantType b) => MixData.TryGetMix(a, b, out var c, false) ? c : null;
-
+    public static PlantType? Fuse(PlantType a, PlantType b) =>
+#if LEGACY
+        ToSpan2D<PlantType>(MixData.data) switch
+        {
+            var s when s[(int)a, (int)b] is not PlantType.Nothing and var p => p,
+            var s when s[(int)b, (int)a] is not PlantType.Nothing and var p => p,
+            _ => null,
+        };
+#else
+        MixData.TryGetMix(a, b, out var c, false) ? c : null;
+#endif
     /// <inheritdoc />
     public override void OnInitializeMelon()
     {
@@ -380,14 +417,19 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
         var gameApp = typeof(GameAPP).GetMethod(nameof(GameAPP.Awake), Flags, []);
         var cheatKey = typeof(CheatKey).GetMethod(nameof(CheatKey.CheckCheatCodes), []);
         var seedLibrary = typeof(SeedLibrary).GetMethod(nameof(SeedLibrary.Awake), Flags, []);
-        var plantMenu = typeof(AlmanacPlantMenu).GetMethod(nameof(AlmanacPlantMenu.Awake), Flags, []);
         var createPlant = typeof(CreatePlant).GetMethod(nameof(CreatePlant.LimTravel), Flags, [typeof(PlantType)]);
-
+#if LEGACY
+        var travelManager = typeof(TravelMgr).GetMethod(nameof(TravelMgr.Awake), Flags, []);
+        var plantBank = typeof(AlmanacPlantBank).GetMethod(nameof(AlmanacPlantBank.InitNameAndInfoFromJson), Flags, []);
+        _ = s_buffs is { Count: not 0 } && harmony.Patch(travelManager, postfix: new(((Delegate)Buff).Method)) is var _;
+        harmony.Patch(plantBank, postfix: new(((Delegate)InitBankInfo).Method));
+#else
+        var plantMenu = typeof(AlmanacPlantMenu).GetMethod(nameof(AlmanacPlantMenu.Awake), Flags, []);
+        harmony.Patch(plantMenu, postfix: new(((Delegate)AddPlantMenu).Method));
+#endif
         harmony.Patch(gameApp, postfix: new(((Delegate)Load).Method));
         harmony.Patch(cheatKey, new(((Delegate)AddOutOfTheBox).Method));
-        harmony.Patch(plantMenu, postfix: new(((Delegate)AddPlantMenu).Method));
         harmony.Patch(seedLibrary, postfix: new(((Delegate)AddSeedSlot).Method));
-
         _ = Plant.NoAdventure && harmony.Patch(createPlant, postfix: new(((Delegate)LimTravel).Method)) is var _;
     }
 
@@ -396,7 +438,70 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
     // ReSharper disable InconsistentNaming
     static void AddOutOfTheBox(CheatKey __instance) =>
         __instance.CheatKeys.TryAdd(Box.ToLowerInvariant(), (Action)ToggleOutOfTheBox);
+#if LEGACY
+    static void Buff(TravelMgr __instance)
+    {
+        Debug.Assert(s_buffs is not null);
 
+        if (Travel is 0)
+            Travel = TravelMgr.advancedBuffs.Count;
+
+        if (s_buffIndex is null)
+        {
+            var upgrades = new bool[Travel + s_buffs.Count];
+            __instance.advancedUpgrades.AsSpan().CopyTo(upgrades);
+            __instance.advancedUpgrades = upgrades;
+        }
+
+        using var e = s_buffs.GetEnumerator();
+
+        for (var i = s_buffIndex ?? Travel; e.MoveNext(); i++)
+            TravelMgr.advancedBuffs[i] = Localize(e.Current).ToString();
+    }
+
+    static void InitBankInfo(AlmanacPlantBank __instance)
+    {
+        const string Tag = "<color=yellow>";
+
+        static string Description()
+        {
+            var intro = Localize("Introduce", "");
+            var desc = Localize("Description");
+            var pad = intro.IsEmpty ? "" : "\n\n";
+            var capacity = intro.Length + pad.Length + desc.Length;
+            return new StringBuilder(capacity).Append(intro).Append(pad).Append(desc).ToString();
+        }
+
+        static (string WithTag, string WithoutTag) Name()
+        {
+            var span = Localize("Name");
+            var id = Plant.Id.ToString();
+            var capacity = Tag.Length + span.Length - Sub.Length + Math.Max(Sub.Length, id.Length);
+            var ret = new StringBuilder(Tag, capacity).Append(span).Replace(Sub, id).ToString();
+            return (ret, ret[Tag.Length..]);
+        }
+
+        if (__instance.theSeedType != Plant.Id)
+            return;
+
+        for (var i = 0; i < __instance.transform.childCount && __instance.transform.GetChild(i) is var c; i++)
+            switch (c ? c.name : null)
+            {
+                case "Name":
+                    (c.GetComponent<TextMeshPro>().text, c.GetChild(0).GetComponent<TextMeshPro>().text) = Name();
+                    break;
+                case "Info":
+                    var mesh = c.GetComponent<TextMeshPro>();
+                    mesh.overflowMode = TextOverflowModes.Page;
+                    mesh.text = Description();
+                    mesh.fontSize = 40;
+                    break;
+                case "Cost":
+                    c.GetComponent<TextMeshPro>().text = Localize("Cost", "").ToString();
+                    break;
+            }
+    }
+#else
     /// <summary>Adds this plant to the almanac.</summary>
     /// <param name="__instance">The almanac to mutate.</param>
     static void AddPlantMenu(AlmanacPlantMenu __instance)
@@ -419,12 +524,19 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
                 }
             );
     }
-
+#endif
     /// <summary>Registers the plant.</summary>
     static void Load()
     {
         const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Public;
+#if LEGACY
+        if (PlantDataLoader.plantData[(int)Plant.Type] is not null)
+            return;
 
+        var data = (PlantDataLoader.PlantData_)Plant;
+        GameAPP.resourcesManager.allPlants.Add(Plant.Type);
+        PlantDataLoader.plantData[(int)Plant.Type] = data;
+#else
         if (PlantDataManager.PlantData_Default.ContainsKey(Plant.Type))
             return;
 
@@ -435,6 +547,7 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
         PlantDataManager.PlantData_Modified[Plant.Type] = PlantDataManager.PlantData_Default[Plant.Type] =
             (PlantDataManager.PlantData)Plant;
 
+#endif
         foreach (var asset in PlantData.GetAssets<TPlugin>())
             if (asset && asset.TryCast<GameObject>() is { } go && go)
                 ProcessGameObject(go, Plant.Prefix);
@@ -458,8 +571,8 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
         if (Bullet is not BulletType.Bullet_pea &&
             typeof(Shooter).IsAssignableFrom(typeof(TPlant)) &&
             typeof(TPlant).GetMethod(nameof(Shooter.GetBulletType), Flags) is var shooter)
-            GetHarmony()?.Patch(shooter, new(((Delegate)GetBulletType).Method));
-
+            FindHarmony()?.Patch(shooter, new(((Delegate)GetBulletType).Method));
+#if !LEGACY
         if (s_buffs is not { Count: 0 })
             return;
 
@@ -470,6 +583,7 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
 
         for (var i = s_buffIndex ?? Travel; e.MoveNext(); i++)
             TravelMgr.AdvBuffData[(AdvBuff)i] = new ModdedBuff(i, Localize(e.Current).ToString());
+#endif
     }
 
     /// <summary>Processes the game object.</summary>
@@ -488,6 +602,8 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
         switch (span)
         {
             case "Bulet" or "Bullet":
+            case ['B', 'u', 'l', 'l', 'e', 't', '_', ..var rest]
+                when rest.Equals(prefix, StringComparison.OrdinalIgnoreCase):
                 GetBulletRegistrator<TBullet>()(go);
                 break;
             case "Particle":
@@ -578,7 +694,11 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
             return;
 
         var prefab = GameAPP.resourcesManager.plantPrefabs[Plant.Type];
+#if LEGACY
+        var head = __instance.transform.Find("ColorfulCards/Page1");
+#else
         var head = __instance.cardPagesContainer.Find("ColorfulCards/Page1");
+#endif
         var name = prefab.name[..^Prefab.Length];
 
         if (head.Find(name))

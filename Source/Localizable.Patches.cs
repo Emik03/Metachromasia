@@ -14,60 +14,60 @@ public abstract partial class Localizable<TPlugin>
     /// <returns>The postfix.</returns>
     public static Func<Patch> Postfix<TInstance>(
         Expression<Func<TInstance, Action>> target,
-        Signatures.ActPatch<TInstance> impl,
+        HarmonySignatures.ActPatch<TInstance> impl,
         [CallerLineNumber] int line = 0
     ) =>
         Fix(target, impl, line);
 
-    /// <inheritdoc cref="Postfix{TInstance}(Expression{Func{TInstance, Action}}, Signatures.ActPatch{TInstance}, int)"/>
+    /// <inheritdoc cref="Postfix{TInstance}(Expression{Func{TInstance, Action}}, HarmonySignatures.ActPatch{TInstance}, int)"/>
     public static Func<Patch> Postfix<TInstance, T>(
         Expression<Func<TInstance, Action<T>>> target,
-        Signatures.ActPatch<TInstance, T> impl,
+        HarmonySignatures.ActPatch<TInstance, T> impl,
         [CallerLineNumber] int line = 0
     ) =>
         Fix(target, impl, line);
 
-    /// <inheritdoc cref="Postfix{TInstance}(Expression{Func{TInstance, Action}}, Signatures.ActPatch{TInstance}, int)"/>
+    /// <inheritdoc cref="Postfix{TInstance}(Expression{Func{TInstance, Action}}, HarmonySignatures.ActPatch{TInstance}, int)"/>
     public static Func<Patch> Postfix<TInstance, T1, T2>(
         Expression<Func<TInstance, Action<T1, T2>>> target,
-        Signatures.ActPatch<TInstance, T1, T2> impl,
+        HarmonySignatures.ActPatch<TInstance, T1, T2> impl,
         [CallerLineNumber] int line = 0
     ) =>
         Fix(target, impl, line);
 
-    /// <inheritdoc cref="Postfix{TInstance}(Expression{Func{TInstance, Action}}, Signatures.ActPatch{TInstance}, int)"/>
+    /// <inheritdoc cref="Postfix{TInstance}(Expression{Func{TInstance, Action}}, HarmonySignatures.ActPatch{TInstance}, int)"/>
     public static Func<Patch> Postfix<TInstance, T1, T2, T3>(
         Expression<Func<TInstance, Action<T1, T2, T3>>> target,
-        Signatures.ActPatch<TInstance, T1, T2, T3> impl,
+        HarmonySignatures.ActPatch<TInstance, T1, T2, T3> impl,
         [CallerLineNumber] int line = 0
     ) =>
         Fix(target, impl, line);
 
-    /// <inheritdoc cref="Postfix{TInstance}(Expression{Func{TInstance, Action}}, Signatures.ActPatch{TInstance}, int)"/>
+    /// <inheritdoc cref="Postfix{TInstance}(Expression{Func{TInstance, Action}}, HarmonySignatures.ActPatch{TInstance}, int)"/>
     public static Func<Patch> Postfix<TInstance, T1, T2, T3, T4>(
         Expression<Func<TInstance, Action<T1, T2, T3, T4>>> target,
-        Signatures.ActPatch<TInstance, T1, T2, T3, T4> impl,
+        HarmonySignatures.ActPatch<TInstance, T1, T2, T3, T4> impl,
         [CallerLineNumber] int line = 0
     ) =>
         Fix(target, impl, line);
 
-    /// <inheritdoc cref="Postfix{TInstance}(Expression{Func{TInstance, Action}}, Signatures.ActPatch{TInstance}, int)"/>
+    /// <inheritdoc cref="Postfix{TInstance}(Expression{Func{TInstance, Action}}, HarmonySignatures.ActPatch{TInstance}, int)"/>
     public static Func<Patch> Postfix<TInstance, TResult, T>(
         Expression<Func<TInstance, Func<T, TResult>>> target,
-        Signatures.ActWithRetPatch<TInstance, TResult, T> impl,
+        HarmonySignatures.ActWithRetPatch<TInstance, TResult, T> impl,
         [CallerLineNumber] int line = 0
     ) =>
         Fix(target, impl, line);
 
-    /// <inheritdoc cref="Postfix{TInstance}(Expression{Func{TInstance, Action}}, Signatures.ActPatch{TInstance}, int)"/>
+    /// <inheritdoc cref="Postfix{TInstance}(Expression{Func{TInstance, Action}}, HarmonySignatures.ActPatch{TInstance}, int)"/>
     public static Func<Patch> Postfix<TInstance, TResult, T1, T2>(
         Expression<Func<TInstance, Func<T1, T2, TResult>>> target,
-        Signatures.ActWithRetPatch<TInstance, TResult, T1, T2> impl,
+        HarmonySignatures.ActWithRetPatch<TInstance, TResult, T1, T2> impl,
         [CallerLineNumber] int line = 0
     ) =>
         Fix(target, impl, line);
 
-    /// <inheritdoc cref="Postfix{TInstance}(Expression{Func{TInstance, Action}}, Signatures.ActPatch{TInstance}, int)"/>
+    /// <inheritdoc cref="Postfix{TInstance}(Expression{Func{TInstance, Action}}, HarmonySignatures.ActPatch{TInstance}, int)"/>
     [EditorBrowsable(EditorBrowsableState.Advanced)]
     public static Func<Patch> PostfixDangerous<TInstance, TAccessor, TImpl>(
         Expression<Func<TInstance, TAccessor>> target,
@@ -86,68 +86,68 @@ public abstract partial class Localizable<TPlugin>
     /// <returns>The prefix.</returns>
     public static Func<Patch> Prefix<TInstance>(
         Expression<Func<TInstance, Action>> target,
-        Signatures.ActPatch<TInstance> impl,
+        HarmonySignatures.ActPatch<TInstance> impl,
         [CallerLineNumber] int line = 0
     ) =>
         Fix(target, impl, line);
 
-    /// <inheritdoc cref="Prefix{TInstance}(Expression{Func{TInstance, Action}}, Signatures.ActPatch{TInstance}, int)"/>
+    /// <inheritdoc cref="Prefix{TInstance}(Expression{Func{TInstance, Action}}, HarmonySignatures.ActPatch{TInstance}, int)"/>
     public static Func<Patch> Prefix<TInstance>(
         Expression<Func<TInstance, Action>> target,
-        Signatures.PredPatch<TInstance> impl,
+        HarmonySignatures.PredPatch<TInstance> impl,
         [CallerLineNumber] int line = 0
     ) =>
         Fix(target, impl, line);
 
-    /// <inheritdoc cref="Prefix{TInstance}(Expression{Func{TInstance, Action}}, Signatures.ActPatch{TInstance}, int)"/>
+    /// <inheritdoc cref="Prefix{TInstance}(Expression{Func{TInstance, Action}}, HarmonySignatures.ActPatch{TInstance}, int)"/>
     public static Func<Patch> Prefix<TInstance, T>(
         Expression<Func<TInstance, Action<T>>> target,
-        Signatures.ActPatch<TInstance, T> impl,
+        HarmonySignatures.ActPatch<TInstance, T> impl,
         [CallerLineNumber] int line = 0
     ) =>
         Fix(target, impl, line);
 
-    /// <inheritdoc cref="Prefix{TInstance}(Expression{Func{TInstance, Action}}, Signatures.ActPatch{TInstance}, int)"/>
+    /// <inheritdoc cref="Prefix{TInstance}(Expression{Func{TInstance, Action}}, HarmonySignatures.ActPatch{TInstance}, int)"/>
     public static Func<Patch> Prefix<TInstance, T>(
         Expression<Func<TInstance, Action<T>>> target,
-        Signatures.PredPatch<TInstance, T> impl,
+        HarmonySignatures.PredPatch<TInstance, T> impl,
         [CallerLineNumber] int line = 0
     ) =>
         Fix(target, impl, line);
 
-    /// <inheritdoc cref="Prefix{TInstance}(Expression{Func{TInstance, Action}}, Signatures.ActPatch{TInstance}, int)"/>
+    /// <inheritdoc cref="Prefix{TInstance}(Expression{Func{TInstance, Action}}, HarmonySignatures.ActPatch{TInstance}, int)"/>
     public static Func<Patch> Prefix<TInstance, T1, T2>(
         Expression<Func<TInstance, Action<T1, T2>>> target,
-        Signatures.PredPatch<TInstance, T1, T2> impl,
+        HarmonySignatures.PredPatch<TInstance, T1, T2> impl,
         [CallerLineNumber] int line = 0
     ) =>
         Fix(target, impl, line);
 
-    /// <inheritdoc cref="Prefix{TInstance}(Expression{Func{TInstance, Action}}, Signatures.ActPatch{TInstance}, int)"/>
+    /// <inheritdoc cref="Prefix{TInstance}(Expression{Func{TInstance, Action}}, HarmonySignatures.ActPatch{TInstance}, int)"/>
     public static Func<Patch> Prefix<TInstance, T1, T2, T3>(
         Expression<Func<TInstance, Action<T1, T2, T3>>> target,
-        Signatures.PredPatch<TInstance, T1, T2, T3> impl,
+        HarmonySignatures.PredPatch<TInstance, T1, T2, T3> impl,
         [CallerLineNumber] int line = 0
     ) =>
         Fix(target, impl, line);
 
-    /// <inheritdoc cref="Prefix{TInstance}(Expression{Func{TInstance, Action}}, Signatures.ActPatch{TInstance}, int)"/>
+    /// <inheritdoc cref="Prefix{TInstance}(Expression{Func{TInstance, Action}}, HarmonySignatures.ActPatch{TInstance}, int)"/>
     public static Func<Patch> Prefix<TInstance, TResult>(
         Expression<Func<TInstance, Func<TResult>>> target,
-        Signatures.ActWithRetPatch<TInstance, TResult> impl,
+        HarmonySignatures.ActWithRetPatch<TInstance, TResult> impl,
         [CallerLineNumber] int line = 0
     ) =>
         Fix(target, impl, line);
 
-    /// <inheritdoc cref="Prefix{TInstance}(Expression{Func{TInstance, Action}}, Signatures.ActPatch{TInstance}, int)"/>
+    /// <inheritdoc cref="Prefix{TInstance}(Expression{Func{TInstance, Action}}, HarmonySignatures.ActPatch{TInstance}, int)"/>
     public static Func<Patch> Prefix<TInstance, TResult>(
         Expression<Func<TInstance, Func<TResult>>> target,
-        Signatures.PredWithRetPatch<TInstance, TResult> impl,
+        HarmonySignatures.PredWithRetPatch<TInstance, TResult> impl,
         [CallerLineNumber] int line = 0
     ) =>
         Fix(target, impl, line);
 
-    /// <inheritdoc cref="Prefix{TInstance}(Expression{Func{TInstance, Action}}, Signatures.ActPatch{TInstance}, int)"/>
+    /// <inheritdoc cref="Prefix{TInstance}(Expression{Func{TInstance, Action}}, HarmonySignatures.ActPatch{TInstance}, int)"/>
     [EditorBrowsable(EditorBrowsableState.Advanced)]
     public static Func<Patch> PrefixDangerous<TInstance, TAccessor, TImpl>(
         Expression<Func<TInstance, TAccessor>> target,

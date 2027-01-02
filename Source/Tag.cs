@@ -10,7 +10,7 @@ public enum Tag
 
     /// <summary>This value is reserved for internal purposes and is not meant to be used outside of it.</summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    Reserved,
+    Start,
 
     /// <summary>Whether the plant is an ultimate, limiting its use in Odyssey levels.</summary>
     Ulti,
@@ -67,7 +67,7 @@ public enum Tag
     Pot = 1 << 21,
 
     /// <summary>Whether the plant takes up two spaces, such as a cob cannon.</summary>
-    Double = 1 << 22,
+    Duo = 1 << 22,
 
     /// <summary>Whether the plant is a spike rock.</summary>
     SpikeRock = 1 << 23,

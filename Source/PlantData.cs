@@ -4,12 +4,14 @@ namespace Metachromasia;
 using Fusions = IReadOnlyCollection<(PlantType, PlantType)>;
 using Interface = IReadOnlyDictionary<string, Action<GameObject>>;
 
-/// <summary>Represents plant metadata, alongisde registration overrides.</summary>
+/// <summary>Represents plant metadata, alongside registration overrides.</summary>
 /// <param name="Id">The <see cref="PlantType"/> id of the plant.</param>
 /// <param name="AddSeedSlot">Whether to always add itself in the seed selection page.</param>
 /// <param name="Tag">The attributes of the plant.</param>
 /// <param name="Fusions">The ingredients necessary to create this plant.</param>
+#pragma warning disable CA1710
 public sealed record PlantData(int Id, bool AddSeedSlot = false, Tag Tag = default, params Fusions Fusions) : Interface
+#pragma warning restore CA1710
 {
     /// <summary>Contains all the assets.</summary>
     static readonly Dictionary<Assembly, IReadOnlyList<Object>> s_assets = [];
@@ -78,20 +80,28 @@ public sealed record PlantData(int Id, bool AddSeedSlot = false, Tag Tag = defau
     /// <summary>The id of this plant.</summary>
     /// <remarks><para>In older versions: <c>field_Public_PlantType_0</c></para></remarks>
     public PlantType Type => (PlantType)Id;
-
+#if LEGACY
+    /// <summary>Converts this instance to the <see cref="PlantDataLoader.PlantData_"/>.</summary>
+    /// <param name="data">The instance to convert.</param>
+    /// <returns>The converted <see cref="PlantDataLoader.PlantData_"/>.</returns>
+    public static explicit operator PlantDataLoader.PlantData_(PlantData data) =>
+        new()
+        {
+            field_Public_PlantType_0 = data.Type,
+            field_Public_Int32_0 = data.Health,
+            field_Public_Int32_1 = data.Price,
+            field_Public_Single_0 = data.AttackInterval,
+            field_Public_Single_1 = data.ProductionInterval,
+            field_Public_Single_2 = data.Cooldown,
+            attackDamage = data.Damage,
+        };
+#else
     /// <summary>Converts this instance to the <see cref="PlantDataManager.PlantData"/>.</summary>
     /// <param name="data">The instance to convert.</param>
     /// <returns>The converted <see cref="PlantDataManager.PlantData"/>.</returns>
     public static explicit operator PlantDataManager.PlantData(PlantData data) =>
         new()
         {
-            // field_Public_PlantType_0 = data.Type,
-            // field_Public_Int32_0 = data.Health,
-            // field_Public_Int32_1 = data.Price,
-            // field_Public_Single_0 = data.AttackInterval,
-            // field_Public_Single_1 = data.ProductionInterval,
-            // field_Public_Single_2 = data.Cooldown,
-            // attackDamage = data.Damage,
             cost = data.Price,
             cd = data.Cooldown,
             maxHealth = data.Health,
@@ -100,7 +110,7 @@ public sealed record PlantData(int Id, bool AddSeedSlot = false, Tag Tag = defau
             attackInterval = data.AttackInterval,
             produceInterval = data.ProductionInterval,
         };
-
+#endif
     /// <summary>Gets the embedded assets from the plugin.</summary>
     /// <typeparam name="TPlugin">The plugin whose assembly contains assets.</typeparam>
     /// <returns>The list of assets from <typeparamref name="TPlugin"/>.</returns>
