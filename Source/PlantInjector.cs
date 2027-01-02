@@ -342,7 +342,7 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
 
     /// <summary>Gets the bullet registrator.</summary>
     /// <typeparam name="T">The type of bullet to add.</typeparam>
-    /// <param name="name">The name of the bullet, which if specified will append it to <see cref="Bullets"/>.</param>
+    /// <param name="name">The name of the bullet. If specified, appends it to <see cref="Bullets"/>.</param>
     /// <returns>The <see cref="Action{T}"/> that registers the bullet.</returns>
     public static Action<GameObject> GetBulletRegistrator<T>(string? name = null)
         where T : Bullet =>
@@ -511,7 +511,7 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
                         mesh.fontSize = 36;
                         mesh.font = meshFont;
                         mesh.rectTransform.sizeDelta -= new Vector2(0, 10);
-                        mesh.rectTransform.offsetMin += new Vector2(0, 0.3f);
+                        mesh.rectTransform.offsetMin += new Vector2(0, 1 / 3f);
                     }
 
                     break;
@@ -524,7 +524,7 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
                     {
                         cost.fontSize = 36;
                         cost.font = costFont;
-                        cost.rectTransform.offsetMin -= new Vector2(0, 0.3f);
+                        cost.rectTransform.offsetMin -= new Vector2(0, 1 / 3f);
                     }
 
                     break;
