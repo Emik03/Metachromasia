@@ -506,12 +506,12 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
                     mesh.text = Description();
                     mesh.overflowMode = TextOverflowModes.Page;
 
-                    if (PlantData.LanguageFont is { } font)
+                    if (PlantData.LanguageFont is { } meshFont)
                     {
-                        mesh.font = font;
                         mesh.fontSize = 36;
+                        mesh.font = meshFont;
                         mesh.rectTransform.sizeDelta -= new Vector2(0, 10);
-                        mesh.rectTransform.offsetMin += new Vector2(0, 0.25f);
+                        mesh.rectTransform.offsetMin += new Vector2(0, 0.3f);
                     }
 
                     break;
@@ -519,6 +519,14 @@ public abstract partial class PlantInjector<TPlugin, TPlant, TBullet> : Localiza
                     var cost = c.GetComponent<TextMeshPro>();
                     cost.text = Localize("Cost", "").ToString();
                     cost.font = PlantData.LanguageFont ?? cost.font;
+
+                    if (PlantData.LanguageFont is { } costFont)
+                    {
+                        cost.fontSize = 36;
+                        cost.font = costFont;
+                        cost.rectTransform.offsetMin -= new Vector2(0, 0.3f);
+                    }
+
                     break;
             }
     }
